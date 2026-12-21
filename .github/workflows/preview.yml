@@ -40,7 +40,7 @@ jobs:
         env:
           STATICRYPT_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
         run: |
-          for f in index.html b/index.html; do
+          for f in index.html b/index.html c/index.html; do
             out=_site/$(dirname "$f")
             npx --yes staticrypt@3.5.4 "$f" -d "$out" --short -c false \
               -s 341da2b7442baddf126e0cb4508b8be3 --remember 30 \
@@ -55,6 +55,7 @@ jobs:
           done
           cp -r img _site/img
           cp -r b/img _site/b/img
+          cp -r c/img _site/c/img
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
