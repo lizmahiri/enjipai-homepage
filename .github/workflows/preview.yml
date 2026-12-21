@@ -1,0 +1,61 @@
+name: Publish password-protected preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stop if no password is set
+        env:
+          STATICRYPT_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
+        run: |
+          if [ -z "$STATICRYPT_PASSWORD" ]; then
+            echo "Add a PAGE_PASSWORD secret before the preview can be published."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lock the page with the password
+        env:
+          STATICRYPT_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
+        run: |
+          npx --yes staticrypt@3.5.4 index.html -d _site --short -c false \
+            -s 341da2b7442baddf126e0cb4508b8be3 --remember 30 \
+            --template-title "Enjipai homepage preview" \
+            --template-instructions "Enter the password you were given to view the design preview." \
+            --template-button "View preview" \
+            --template-placeholder "Password" \
+            --template-remember "Remember me on this device" \
+            --template-color-primary "#2F3A30" \
+            --template-color-secondary "#2F3A30"
+          python3 -c "p='_site/index.html';s=open(p).read();g=open('.github/gate/gate.html').read();i=s.find('</head>');open(p,'w').write(s[:i]+g+s[i:])"
+          cp -r img _site/img
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
