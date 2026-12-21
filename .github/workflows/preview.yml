@@ -40,17 +40,21 @@ jobs:
         env:
           STATICRYPT_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
         run: |
-          npx --yes staticrypt@3.5.4 index.html -d _site --short -c false \
-            -s 341da2b7442baddf126e0cb4508b8be3 --remember 30 \
-            --template-title "Enjipai homepage preview" \
-            --template-instructions "Enter the password you were given to view the design preview." \
-            --template-button "View preview" \
-            --template-placeholder "Password" \
-            --template-remember "Remember me on this device" \
-            --template-color-primary "#2F3A30" \
-            --template-color-secondary "#2F3A30"
-          python3 -c "p='_site/index.html';s=open(p).read();g=open('.github/gate/gate.html').read();i=s.find('</head>');open(p,'w').write(s[:i]+g+s[i:])"
+          for f in index.html b/index.html; do
+            out=_site/$(dirname "$f")
+            npx --yes staticrypt@3.5.4 "$f" -d "$out" --short -c false \
+              -s 341da2b7442baddf126e0cb4508b8be3 --remember 30 \
+              --template-title "Enjipai homepage preview" \
+              --template-instructions "Enter the password you were given to view the design preview." \
+              --template-button "View preview" \
+              --template-placeholder "Password" \
+              --template-remember "Remember me on this device" \
+              --template-color-primary "#2F3A30" \
+              --template-color-secondary "#2F3A30"
+            python3 -c "import sys;p=sys.argv[1];s=open(p).read();g=open('.github/gate/gate.html').read();i=s.find('</head>');open(p,'w').write(s[:i]+g+s[i:])" "$out/index.html"
+          done
           cp -r img _site/img
+          cp -r b/img _site/b/img
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
