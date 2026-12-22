@@ -971,6 +971,9 @@ section{position:relative}
 /* desktop: less space between the path section and Where we work */
 @media(min-width:1101px){.rg{padding-bottom:clamp(60px,6vw,100px)!important}.emap{padding-top:100px!important}}
 
+/* where we work: no arrows beside the district names */
+.emap .names button::after{display:none!important}
+
 #who,#e2-what,#e2-where,#news,#contact{scroll-margin-top:70px}
 .hdr nav{gap:clamp(14px,1.8vw,28px)}
 .hdr nav a{font-size:15px}
